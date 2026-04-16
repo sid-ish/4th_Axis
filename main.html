@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4th_Axis Smart Assembly Assistant — Configurator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #F5C400;
+    --yellow-bright: #FFD700;
+    --yellow-dim: #C49A00;
+    --black: #0D0D0D;
+    --black-mid: #1A1A1A;
+    --black-card: #222222;
+    --black-border: #333333;
+    --gray: #888888;
+    --gray-light: #AAAAAA;
+    --white: #F5F0E0;
+    --top-color: #F5C400;
+    --mid-color: #E07B00;
+    --bot-color: #C0392B;
+    --top-glow: rgba(245,196,0,0.3);
+    --mid-glow: rgba(224,123,0,0.3);
+    --bot-glow: rgba(192,57,43,0.3);
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    --radius: 12px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.6);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--yellow);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--yellow);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--black);
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+
+  .logo-text span { color: var(--yellow); }
+
+  .header-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    border: 1px solid var(--yellow-dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(245,196,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 96px);
+    letter-spacing: 4px;
+    line-height: 0.95;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .hero-title span { color: var(--yellow); }
+
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--gray-light);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+
+  .hero-cta:hover {
+    background: var(--yellow-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(245,196,0,0.3);
+  }
+
+  /* ── PRODUCT SPECS STRIP ── */
+  .specs-strip {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    border-top: 1px solid var(--black-border);
+    border-bottom: 1px solid var(--black-border);
+    margin-bottom: 80px;
+  }
+
+  .spec-item {
+    padding: 24px 32px;
+    text-align: center;
+    border-right: 1px solid var(--black-border);
+    flex: 1;
+    min-width: 160px;
+  }
+  .spec-item:last-child { border-right: none; }
+
+  .spec-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+  }
+
+  .spec-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  /* ── CONFIGURATOR WRAPPER ── */
+  .configurator {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .section-title span { color: var(--yellow); }
+  .section-subtitle {
+    font-size: 14px;
+    color: var(--gray);
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+    background: var(--black-mid);
+    border-bottom: 1px solid var(--black-border);
+    padding: 16px 24px;
+    margin: 0 -24px 48px;
+  }
+
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+
+  .progress-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--black-border);
+    z-index: -1;
+    transition: var(--transition);
+  }
+
+  .progress-step.done:not(:last-child)::after,
+  .progress-step.active:not(:last-child)::after {
+    background: var(--yellow-dim);
+  }
+
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--black-border);
+    background: var(--black-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    transition: var(--transition);
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-step.active .step-circle {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--black);
+    box-shadow: 0 0 16px rgba(245,196,0,0.4);
+  }
+
+  .progress-step.done .step-circle {
+    border-color: var(--yellow-dim);
+    background: var(--yellow-dim);
+    color: var(--black);
+  }
+
+  .step-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 6px;
+    display: none;
+  }
+
+  @media(min-width: 600px) { .step-label { display: block; } }
+
+  .progress-step.active .step-label { color: var(--yellow); }
+  .progress-step.done .step-label { color: var(--gray-light); }
+
+  /* ── STEP CARDS ── */
+  .step-card {
+    display: none;
+    animation: stepIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+
+  .step-card.active { display: block; }
+
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    transition: var(--transition);
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 24px; height: 2px;
+    background: var(--yellow);
+    display: block;
+  }
+
+  /* ── INPUTS ── */
+  .input-group {
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-light);
+    margin-bottom: 8px;
+  }
+
+  input[type="number"], input[type="text"], input[type="email"] {
+    width: 100%;
+    background: var(--black-mid);
+    border: 1px solid var(--black-border);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    padding: 14px 16px;
+    outline: none;
+    transition: var(--transition);
+    -moz-appearance: textfield;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(245,196,0,0.1);
+  }
+
+  .input-hint {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 6px;
+  }
+
+  /* ── OPERATOR BUTTONS ── */
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-option {
+    flex: 1;
+    min-width: 60px;
+    padding: 12px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--black-border);
+    background: var(--black-mid);
+    color: var(--gray-light);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+  }
+
+  .btn-option:hover { border-color: var(--yellow-dim); color: var(--white); }
+  .btn-option.selected {
+    border-color: var(--yellow);
+    background: rgba(245,196,0,0.1);
+    color: var(--yellow);
+    box-shadow: 0 0 0 1px var(--yellow);
+  }
+
+  /* ── WEIGHT FORM ── */
+  .weight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media(max-width: 600px) { .weight-grid { grid-template-columns: 1fr; } }
+
+  .percent-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .percent-input-wrap {
+    position: relative;
+  }
+
+  .percent-input-wrap input {
+    padding-right: 36px;
+  }
+
+  .percent-suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  .percent-error {
+    color: #E74C3C;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+  .percent-error.show { display: block; }
+
+  /* ── DISPLAY CARDS ── */
+  .display-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  @media(max-width: 500px) { .display-grid { grid-template-columns: 1fr; } }
+
+  .display-card {
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .display-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transition: var(--transition);
+  }
+
+  .display-card:hover { border-color: var(--yellow-dim); transform: translateY(-2px); }
+  .display-card.selected { border-color: var(--yellow); background: rgba(245,196,0,0.06); }
+  .display-card.selected::before { transform: scaleX(1); }
+
+  .display-icon { font-size: 28px; margin-bottom: 10px; }
+  .display-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .display-desc { font-size: 12px; color: var(--gray); line-height: 1.6; }
+  .display-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-top: 8px;
+  }
+  .badge-basic { background: rgba(136,136,136,0.2); color: var(--gray-light); }
+  .badge-premium { background: rgba(245,196,0,0.15); color: var(--yellow); }
+  .badge-standard { background: rgba(255,255,255,0.08); color: var(--gray-light); }
+
+  /* ── SLOT CUSTOMIZATION ── */
+  .model-recommended {
+    background: linear-gradient(135deg, rgba(245,196,0,0.08), rgba(245,196,0,0.03));
+    border: 1px solid var(--yellow-dim);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .rec-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    text-transform: uppercase;
+  }
+
+  .rec-model {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+
+  .rec-slots {
+    font-size: 13px;
+    color: var(--gray-light);
+  }
+
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 52px; height: 28px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--black-border);
+    border-radius: 28px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    left: 4px; top: 4px;
+    background: var(--gray);
+    border-radius: 50%;
+    transition: var(--transition);
+  }
+
+  .toggle input:checked + .toggle-slider { background: rgba(245,196,0,0.2); }
+  .toggle input:checked + .toggle-slider::before {
+    transform: translateX(24px);
+    background: var(--yellow);
+  }
+
+  .toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-light);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .custom-slots { display: none; }
+  .custom-slots.open { display: block; animation: stepIn 0.3s ease forwards; }
+
+  .slot-section {
+    margin-bottom: 24px;
+  }
+
+  .slot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .slot-section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-top { background: var(--top-color); }
+  .dot-mid { background: var(--mid-color); }
+  .dot-bot { background: var(--bot-color); }
+
+  .slot-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--yellow);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .slot-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--black-border);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slot-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--yellow);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(245,196,0,0.4);
+    transition: var(--transition);
+  }
+
+  .slot-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 16px rgba(245,196,0,0.6);
+  }
+
+  /* ── CYLINDER SVG ── */
+  .cylinder-wrap {
+    background: var(--black-mid);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .cylinder-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 20px;
+  }
+
+  #cylinderSvg { width: 100%; max-width: 320px; height: auto; }
+
+  /* ── SUMMARY CARD ── */
+  .summary-card {
+    background: linear-gradient(145deg, #1E1A00, var(--black-card));
+    border: 1px solid var(--yellow-dim);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .summary-header {
+    background: var(--yellow);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .summary-model-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 4px;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .summary-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: rgba(0,0,0,0.15);
+    padding: 6px 12px;
+    border-radius: 4px;
+  }
+
+  .summary-body { padding: 28px; }
+
+  .summary-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--black-border);
+  }
+  .summary-section:last-child { border-bottom: none; }
+
+  .summary-section-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .summary-section-info { flex: 1; }
+
+  .summary-section-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .summary-section-detail {
+    font-size: 13px;
+    color: var(--gray-light);
+  }
+
+  .summary-section-capacity {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-align: right;
+  }
+
+  .summary-total {
+    margin-top: 24px;
+    padding: 16px;
+    background: rgba(245,196,0,0.06);
+    border: 1px solid rgba(245,196,0,0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .total-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+
+  .total-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--yellow);
+    letter-spacing: 2px;
+  }
+
+  .confidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .badge-optimized { background: rgba(39,174,96,0.15); color: #2ECC71; border: 1px solid rgba(39,174,96,0.3); }
+  .badge-custom { background: rgba(52,152,219,0.15); color: #3498DB; border: 1px solid rgba(52,152,219,0.3); }
+
+  /* ── ADD-ONS ── */
+  .addon-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media(max-width: 500px) { .addon-grid { grid-template-columns: 1fr; } }
+
+  .addon-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--black-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    user-select: none;
+    position: relative;
+  }
+
+  .addon-item:hover { border-color: var(--yellow-dim); }
+  .addon-item.checked { border-color: var(--yellow); background: rgba(245,196,0,0.05); }
+
+  .addon-check {
+    width: 20px; height: 20px;
+    border: 2px solid var(--black-border);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: var(--transition);
+  }
+
+  .addon-item.checked .addon-check {
+    background: var(--yellow);
+    border-color: var(--yellow);
+  }
+
+  .addon-check svg { display: none; }
+  .addon-item.checked .addon-check svg { display: block; }
+
+  .addon-info {}
+  .addon-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .addon-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-top: 4px;
+  }
+  .addon-tag-phase2 { background: rgba(52,152,219,0.15); color: #3498DB; }
+  .addon-tag-popular { background: rgba(245,196,0,0.15); color: var(--yellow); }
+
+  /* ── FINAL OUTPUT ── */
+  .final-wrap {}
+
+  .final-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .final-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: 5px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .final-title span { color: var(--yellow); }
+
+  .final-subtitle { font-size: 14px; color: var(--gray); }
+
+  .final-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .final-card-header {
+    background: linear-gradient(135deg, #1A1400, #2A2000);
+    border-bottom: 2px solid var(--yellow);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .final-model-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 6px;
+    color: var(--yellow);
+    line-height: 1;
+  }
+
+  .final-product-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 4px;
+  }
+
+  .final-sections-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding: 28px;
+  }
+
+  @media(max-width: 600px) { .final-sections-grid { grid-template-columns: 1fr; } }
+
+  .final-section {
+    padding: 16px;
+    border-right: 1px solid var(--black-border);
+    text-align: center;
+  }
+  .final-section:last-child { border-right: none; }
+
+  .final-section-top-bar {
+    height: 3px;
+    border-radius: 2px;
+    margin: 0 auto 12px;
+    width: 40px;
+  }
+
+  .final-section-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .final-stat { margin-bottom: 8px; }
+  .final-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .final-stat-label { font-size: 10px; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; }
+
+  .final-display-row {
+    border-top: 1px solid var(--black-border);
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .final-display-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .final-display-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--yellow);
+  }
+
+  .final-addons-row {
+    border-top: 1px solid var(--black-border);
+    padding: 20px 28px;
+  }
+
+  .addons-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .addon-chip {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(245,196,0,0.1);
+    border: 1px solid rgba(245,196,0,0.3);
+    color: var(--yellow);
+  }
+
+  /* ── CYLINDER VISUAL ── */
+  .final-cylinder-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 28px;
+    border-top: 1px solid var(--black-border);
+  }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    min-width: 160px;
+    padding: 16px 28px;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-primary:hover {
+    background: var(--yellow-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(245,196,0,0.3);
+  }
+
+  .btn-secondary {
+    flex: 1;
+    min-width: 120px;
+    padding: 16px 28px;
+    background: transparent;
+    color: var(--gray-light);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid var(--black-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-secondary:hover { border-color: var(--gray-light); color: var(--white); }
+
+  .btn-danger {
+    flex: 1;
+    min-width: 120px;
+    padding: 16px 28px;
+    background: transparent;
+    color: #E74C3C;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid rgba(231,76,60,0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-danger:hover { background: rgba(231,76,60,0.1); border-color: #E74C3C; }
+
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    justify-content: space-between;
+  }
+
+  .btn-nav {
+    padding: 14px 28px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid;
+  }
+
+  .btn-back {
+    background: transparent;
+    color: var(--gray);
+    border-color: var(--black-border);
+  }
+  .btn-back:hover { color: var(--white); border-color: var(--gray); }
+
+  .btn-next {
+    background: var(--yellow);
+    color: var(--black);
+    border-color: var(--yellow);
+    flex: 1;
+  }
+  .btn-next:hover { background: var(--yellow-bright); box-shadow: 0 8px 24px rgba(245,196,0,0.3); }
+  .btn-next:disabled {
+    background: var(--black-border);
+    color: var(--gray);
+    border-color: var(--black-border);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* ── TOOLTIP / ERROR ── */
+  .field-error {
+    font-size: 12px;
+    color: #E74C3C;
+    margin-top: 6px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--black-border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--gray);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  footer strong { color: var(--yellow); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--black-border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--yellow-dim); }
+
+  /* ── PRINT / PDF ── */
+  @media print {
+    header, .progress-bar-wrap, .nav-row, .btn-row, .hero, .specs-strip { display: none !important; }
+    body { background: white; color: black; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,196,0,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(245,196,0,0); }
+  }
+
+  .pulse { animation: pulse 2s infinite; }
+
+  /* ── QUOTE MODAL ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; animation: stepIn 0.3s ease; }
+
+  .modal-box {
+    background: var(--black-card);
+    border: 1px solid var(--yellow-dim);
+    border-radius: var(--radius);
+    padding: 40px;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--gray);
+    font-size: 24px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .modal-close:hover { color: var(--white); }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+
+  .modal-sub { font-size: 13px; color: var(--gray); margin-bottom: 28px; }
+
+  .modal-success { display: none; text-align: center; padding: 20px 0; }
+  .modal-success.show { display: block; }
+  .modal-form.hidden { display: none; }
+
+  .success-icon { font-size: 48px; margin-bottom: 16px; }
+  .success-msg {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+  .success-sub { font-size: 13px; color: var(--gray); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">4A</div>
+    <div class="logo-text"><span>4th_</span>Axis</div>
+  </div>
+  <div class="header-badge">Smart Assembly Assistant</div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-eyebrow">Industrial Assembly Intelligence</div>
+  <h1 class="hero-title">Configure Your<br><span>Assembly</span> Assistant</h1>
+  <p class="hero-sub">A motorized, precision-rotating tray system engineered for modern production lines. Tell us about your assembly process — we'll recommend the optimal configuration.</p>
+  <a href="#configurator" class="hero-cta">Start Configuring</a>
+</section>
+
+<!-- ── SPECS STRIP ── -->
+<div class="specs-strip">
+  <div class="spec-item">
+    <div class="spec-val">40cm</div>
+    <div class="spec-label">Cylinder Diameter</div>
+  </div>
+  <div class="spec-item">
+    <div class="spec-val">3</div>
+    <div class="spec-label">Sections</div>
+  </div>
+  <div class="spec-item">
+    <div class="spec-val">NEMA</div>
+    <div class="spec-label">Stepper Motors</div>
+  </div>
+  <div class="spec-item">
+    <div class="spec-val">PLA</div>
+    <div class="spec-label">Tray Material</div>
+  </div>
+  <div class="spec-item">
+    <div class="spec-val">25mm</div>
+    <div class="spec-label">Plywood Base</div>
+  </div>
+</div>
+
+<!-- ── CONFIGURATOR ── -->
+<div class="configurator" id="configurator">
+  <div class="section-title">Product <span>Configurator</span></div>
+  <p class="section-subtitle">7 steps to your ideal assembly assistant. All recommendations are tailored to your inputs.</p>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar-wrap">
+    <div class="progress-steps" id="progressSteps">
+      <div class="progress-step active" data-step="1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Profile</div>
+      </div>
+      <div class="progress-step" data-step="2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Weights</div>
+      </div>
+      <div class="progress-step" data-step="3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Display</div>
+      </div>
+      <div class="progress-step" data-step="4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Slots</div>
+      </div>
+      <div class="progress-step" data-step="5">
+        <div class="step-circle">5</div>
+        <div class="step-label">Summary</div>
+      </div>
+      <div class="progress-step" data-step="6">
+        <div class="step-circle">6</div>
+        <div class="step-label">Add-Ons</div>
+      </div>
+      <div class="progress-step" data-step="7">
+        <div class="step-circle">7</div>
+        <div class="step-label">Output</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 1 ── -->
+  <div class="step-card active" id="step1">
+    <div class="card">
+      <div class="card-title">Assembly Profile</div>
+
+      <div class="input-group">
+        <label for="uniqueParts">How many unique parts do you assemble per product unit?</label>
+        <input type="number" id="uniqueParts" min="1" max="100" placeholder="e.g. 24" />
+        <div class="input-hint">Range: 1 – 100 parts per unit</div>
+        <div class="field-error" id="err-parts">Please enter a value between 1 and 100.</div>
+      </div>
+
+      <div class="input-group">
+        <label for="unitsPerDay">How many units do you assemble per day?</label>
+        <input type="number" id="unitsPerDay" min="1" placeholder="e.g. 200" />
+        <div class="field-error" id="err-units">Please enter a valid number of units.</div>
+      </div>
+
+      <div class="input-group">
+        <label>How many operators will use this system simultaneously?</label>
+        <div class="btn-group" id="operatorGroup">
+          <button class="btn-option" data-val="1">1</button>
+          <button class="btn-option" data-val="2">2</button>
+          <button class="btn-option" data-val="3">3</button>
+          <button class="btn-option" data-val="4+">4+</button>
+        </div>
+        <div class="field-error" id="err-operators">Please select the number of operators.</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn-nav btn-next" onclick="goStep(1,2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 2 ── -->
+  <div class="step-card" id="step2">
+    <div class="card">
+      <div class="card-title">Component Weight Classification</div>
+      <div class="weight-grid">
+        <div class="input-group">
+          <label for="wLight">Lightest components (screws, clips)</label>
+          <input type="number" id="wLight" min="0.1" placeholder="e.g. 5 g" />
+          <div class="input-hint">Weight in grams</div>
+        </div>
+        <div class="input-group">
+          <label for="wMedium">Medium components (brackets, housings)</label>
+          <input type="number" id="wMedium" min="0.1" placeholder="e.g. 150 g" />
+          <div class="input-hint">Weight in grams</div>
+        </div>
+        <div class="input-group">
+          <label for="wHeavy">Heaviest components</label>
+          <input type="number" id="wHeavy" min="0.1" placeholder="e.g. 600 g" />
+          <div class="input-hint">Weight in grams</div>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-top:8px">
+        <label>Percentage of parts in each category <span style="color:var(--gray)">(must sum to 100%)</span></label>
+        <div class="percent-row">
+          <div class="percent-input-wrap">
+            <div style="font-size:12px;color:var(--top-color);font-weight:700;letter-spacing:1px;margin-bottom:6px;">LIGHT</div>
+            <input type="number" id="pLight" min="0" max="100" placeholder="%" />
+            <span class="percent-suffix">%</span>
+          </div>
+          <div class="percent-input-wrap">
+            <div style="font-size:12px;color:var(--mid-color);font-weight:700;letter-spacing:1px;margin-bottom:6px;">MEDIUM</div>
+            <input type="number" id="pMedium" min="0" max="100" placeholder="%" />
+            <span class="percent-suffix">%</span>
+          </div>
+          <div class="percent-input-wrap">
+            <div style="font-size:12px;color:var(--bot-color);font-weight:700;letter-spacing:1px;margin-bottom:6px;">HEAVY</div>
+            <input type="number" id="pHeavy" min="0" max="100" placeholder="%" />
+            <span class="percent-suffix">%</span>
+          </div>
+        </div>
+        <div class="percent-error" id="percentError">⚠ Percentages must sum to exactly 100%.</div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" onclick="goStep(2,1)">← Back</button>
+      <button class="btn-nav btn-next" onclick="goStep(2,3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3 ── -->
+  <div class="step-card" id="step3">
+    <div class="card">
+      <div class="card-title">Display Preference</div>
+      <div class="display-grid" id="displayGrid">
+        <div class="display-card" data-val="16x2 LCD" onclick="selectDisplay(this)">
+          <div class="display-icon">📟</div>
+          <div class="display-name">16×2 LCD Display</div>
+          <div class="display-desc">Basic. Clear text. Low cost. Best for simple part name + quantity display.</div>
+          <div class="display-badge badge-basic">Entry Level</div>
+        </div>
+        <div class="display-card" data-val="20x4 LCD" onclick="selectDisplay(this)">
+          <div class="display-icon">🖥️</div>
+          <div class="display-name">20×4 LCD Display</div>
+          <div class="display-desc">More lines. Shows part name, quantity, step number, and operator notes.</div>
+          <div class="display-badge badge-standard">Standard</div>
+        </div>
+        <div class="display-card" data-val="OLED 128x64" onclick="selectDisplay(this)">
+          <div class="display-icon">⚡</div>
+          <div class="display-name">OLED Display (128×64)</div>
+          <div class="display-desc">Crisp, high contrast. Readable in bright factory lighting. No backlight bleed.</div>
+          <div class="display-badge badge-standard">Industrial Grade</div>
+        </div>
+        <div class="display-card" data-val="TFT Touch 3.5in" onclick="selectDisplay(this)">
+          <div class="display-icon">✨</div>
+          <div class="display-name">TFT Touch Display (3.5″)</div>
+          <div class="display-desc">Full color. Touchscreen. Can show part images. Premium experience.</div>
+          <div class="display-badge badge-premium">Premium</div>
+        </div>
+      </div>
+      <div class="field-error" id="err-display" style="margin-top:12px">Please select a display type.</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" onclick="goStep(3,2)">← Back</button>
+      <button class="btn-nav btn-next" onclick="goStep(3,4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 4 ── -->
+  <div class="step-card" id="step4">
+    <div class="card">
+      <div class="card-title">Slot Configuration</div>
+
+      <div class="model-recommended" id="recModelCard">
+        <div>
+          <div class="rec-label">Recommended Model</div>
+          <div class="rec-model" id="recModelName">NORMAL</div>
+          <div class="rec-slots" id="recModelSlots">Top: 12 · Mid: 8 · Bot: 6</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Based on your profile</div>
+          <div style="font-size:11px;color:var(--yellow-dim)">Optimized for your inputs</div>
+        </div>
+      </div>
+
+      <div class="toggle-wrap">
+        <label class="toggle">
+          <input type="checkbox" id="customToggle" onchange="toggleCustom()" />
+          <span class="toggle-slider"></span>
+        </label>
+        <label class="toggle-label" for="customToggle">Customize slot counts manually</label>
+      </div>
+
+      <div class="custom-slots" id="customSlots">
+        <div class="slot-section">
+          <div class="slot-header">
+            <div class="slot-section-label">
+              <span class="dot dot-top"></span>
+              <span style="color:var(--top-color)">Top Section</span>
+              <span style="color:var(--gray);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">— Lightweight</span>
+            </div>
+            <div class="slot-value" id="topVal">12</div>
+          </div>
+          <input type="range" class="slot-slider" id="topSlider" min="0" max="3" value="1" step="1" oninput="updateSlider('top', this.value)" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:4px">
+            <span>6</span><span>12</span><span>18</span><span>24</span>
+          </div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-header">
+            <div class="slot-section-label">
+              <span class="dot dot-mid"></span>
+              <span style="color:var(--mid-color)">Middle Section</span>
+              <span style="color:var(--gray);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">— Medium weight</span>
+            </div>
+            <div class="slot-value" id="midVal">8</div>
+          </div>
+          <input type="range" class="slot-slider" id="midSlider" min="0" max="3" value="1" step="1" oninput="updateSlider('mid', this.value)" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:4px">
+            <span>4</span><span>8</span><span>12</span><span>16</span>
+          </div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-header">
+            <div class="slot-section-label">
+              <span class="dot dot-bot"></span>
+              <span style="color:var(--bot-color)">Bottom Section</span>
+              <span style="color:var(--gray);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0">— Heavy components</span>
+            </div>
+            <div class="slot-value" id="botVal">6</div>
+          </div>
+          <input type="range" class="slot-slider" id="botSlider" min="0" max="3" value="1" step="1" oninput="updateSlider('bot', this.value)" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:4px">
+            <span>3</span><span>6</span><span>9</span><span>12</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cylinder-wrap">
+        <div class="cylinder-title">Live Cylinder Diagram</div>
+        <svg id="cylinderSvg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" onclick="goStep(4,3)">← Back</button>
+      <button class="btn-nav btn-next" onclick="goStep(4,5)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 5 ── -->
+  <div class="step-card" id="step5">
+    <div class="card">
+      <div class="card-title">Configuration Summary</div>
+      <div class="summary-card" id="summaryCard">
+        <div class="summary-header">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(0,0,0,0.6);text-transform:uppercase;margin-bottom:4px">4th_Axis Model</div>
+            <div class="summary-model-name" id="sumModelName">NORMAL</div>
+          </div>
+          <div class="summary-badge" id="sumBadge">Optimized for your assembly profile</div>
+        </div>
+        <div class="summary-body">
+          <div class="summary-section">
+            <div class="summary-section-dot" style="background:var(--top-color)"></div>
+            <div class="summary-section-info">
+              <div class="summary-section-name" style="color:var(--top-color)">Top Section</div>
+              <div class="summary-section-detail" id="sumTopDetail">12 slots · Motor: NEMA 17</div>
+            </div>
+            <div class="summary-section-capacity" style="color:var(--top-color)" id="sumTopCap">—</div>
+          </div>
+          <div class="summary-section">
+            <div class="summary-section-dot" style="background:var(--mid-color)"></div>
+            <div class="summary-section-info">
+              <div class="summary-section-name" style="color:var(--mid-color)">Middle Section</div>
+              <div class="summary-section-detail" id="sumMidDetail">8 slots · Motor: NEMA 17</div>
+            </div>
+            <div class="summary-section-capacity" style="color:var(--mid-color)" id="sumMidCap">—</div>
+          </div>
+          <div class="summary-section">
+            <div class="summary-section-dot" style="background:var(--bot-color)"></div>
+            <div class="summary-section-info">
+              <div class="summary-section-name" style="color:var(--bot-color)">Bottom Section</div>
+              <div class="summary-section-detail" id="sumBotDetail">6 slots · Motor: NEMA 23</div>
+            </div>
+            <div class="summary-section-capacity" style="color:var(--bot-color)" id="sumBotCap">—</div>
+          </div>
+          <div class="summary-section">
+            <div class="summary-section-dot" style="background:var(--gray)"></div>
+            <div class="summary-section-info">
+              <div class="summary-section-name" style="color:var(--gray-light)">Display</div>
+              <div class="summary-section-detail" id="sumDisplay">—</div>
+            </div>
+          </div>
+          <div class="summary-total">
+            <div class="total-label">Estimated Total Capacity</div>
+            <div class="total-val" id="sumTotal">—</div>
+          </div>
+          <div id="sumConfidence" class="confidence-badge badge-optimized">
+            ✓ Optimized for your assembly profile
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" onclick="goStep(5,4)">← Back</button>
+      <button class="btn-nav btn-next" onclick="goStep(5,6)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 6 ── -->
+  <div class="step-card" id="step6">
+    <div class="card">
+      <div class="card-title">Optional Add-Ons</div>
+      <div class="addon-grid" id="addonGrid">
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="Foot Pedal Control Module">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Foot Pedal Control Module</div>
+            <div style="font-size:12px;color:var(--gray)">Hands-free rotation trigger for high-speed lines.</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="IR Hand Safety Sensor">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">IR Hand Safety Sensor</div>
+            <div style="font-size:12px;color:var(--gray)">Auto-pause when hand is detected near tray.</div>
+            <div class="addon-tag addon-tag-popular">Popular</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="MicroSD Sequence Module">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">MicroSD Sequence Module</div>
+            <div style="font-size:12px;color:var(--gray)">Store and load custom assembly sequences offline.</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="WiFi/IoT Logging Module">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">WiFi/IoT Logging Module</div>
+            <div style="font-size:12px;color:var(--gray)">Real-time usage data to your dashboard.</div>
+            <div class="addon-tag addon-tag-phase2">Phase 2</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="Barcode Scanner Integration">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Barcode Scanner Integration</div>
+            <div style="font-size:12px;color:var(--gray)">Scan part codes to auto-navigate to the right tray.</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="Custom Tray Labeling">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Custom Tray Labeling</div>
+            <div style="font-size:12px;color:var(--gray)">Laser-engraved tray labels with part names/codes.</div>
+          </div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this)" data-val="Extended Warranty Pack">
+          <div class="addon-check">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="addon-info">
+            <div class="addon-name">Extended Warranty Pack</div>
+            <div style="font-size:12px;color:var(--gray)">3-year coverage on all mechanical and electronic components.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" onclick="goStep(6,5)">← Back</button>
+      <button class="btn-nav btn-next" onclick="goStep(6,7)">View Final Config →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 7 ── -->
+  <div class="step-card" id="step7">
+    <div class="final-wrap">
+      <div class="final-header">
+        <div class="final-title">Your <span>4th_Axis</span><br>Configuration</div>
+        <div class="final-subtitle">Review your complete specification below.</div>
+      </div>
+
+      <div class="final-card" id="finalCard">
+        <div class="final-card-header">
+          <div>
+            <div class="final-product-name">4th_Axis Smart Assembly Assistant</div>
+            <div class="final-model-big" id="finalModelBig">NORMAL</div>
+          </div>
+          <div style="text-align:right">
+            <div id="finalConfBadge" class="confidence-badge badge-optimized" style="display:inline-flex">✓ Optimized</div>
+          </div>
+        </div>
+
+        <div class="final-sections-grid" id="finalSectionsGrid">
+          <!-- populated by JS -->
+        </div>
+
+        <div class="final-display-row">
+          <div class="final-display-label">Display Module</div>
+          <div class="final-display-val" id="finalDisplay">—</div>
+        </div>
+
+        <div class="final-addons-row">
+          <div class="final-display-label">Selected Add-Ons</div>
+          <div class="addons-chips" id="finalAddons"></div>
+        </div>
+
+        <div class="final-cylinder-wrap">
+          <svg id="finalCylinderSvg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:280px;height:auto;"></svg>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary pulse" onclick="openQuoteModal()">📩 Request a Quote</button>
+        <button class="btn-secondary" onclick="downloadPDF()">⬇ Download Config PDF</button>
+        <button class="btn-danger" onclick="startOver()">↺ Start Over</button>
+      </div>
+    </div>
+
+    <div class="nav-row" style="margin-top:16px">
+      <button class="btn-nav btn-back" onclick="goStep(7,6)">← Back</button>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUOTE MODAL ── -->
+<div class="modal-backdrop" id="quoteModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-form" id="modalForm">
+      <div class="modal-title">Request a Quote</div>
+      <div class="modal-sub">Fill in your details and we'll get back to you with a tailored quote for your configuration.</div>
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="quoteName" placeholder="Your name" />
+      </div>
+      <div class="input-group">
+        <label>Company / Organization</label>
+        <input type="text" id="quoteCompany" placeholder="Company name" />
+      </div>
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="quoteEmail" placeholder="you@company.com" />
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:8px" onclick="submitQuote()">Send Quote Request</button>
+    </div>
+    <div class="modal-success" id="modalSuccess">
+      <div class="success-icon">✅</div>
+      <div class="success-msg">Quote Requested!</div>
+      <div class="success-sub">Thank you! We'll reach out with your customized quote within 1–2 business days.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <strong>4th_Axis Smart Assembly Assistant</strong> — Industrial Automation. Precision Engineering.<br><br>
+  <span style="font-size:11px">© 2025 4th_Axis. All rights reserved. Specifications subject to change without notice.</span>
+</footer>
+
+<script>
+// ────────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────────
+const state = {
+  currentStep: 1,
+  uniqueParts: null,
+  unitsPerDay: null,
+  operators: null,
+  wLight: null, wMedium: null, wHeavy: null,
+  pLight: null, pMedium: null, pHeavy: null,
+  display: null,
+  isCustom: false,
+  topSlots: 12, midSlots: 8, botSlots: 6,
+  addons: [],
+  recommendedModel: 'Normal',
+  motors: { top: 'NEMA 17', mid: 'NEMA 17', bot: 'NEMA 23' },
+  capacity: { top: 0, mid: 0, bot: 0 }
+};
+
+// Slot options
+const TOP_OPTS  = [6, 12, 18, 24];
+const MID_OPTS  = [4, 8, 12, 16];
+const BOT_OPTS  = [3, 6, 9, 12];
+
+const MODELS = {
+  Centi:  { top:6,  mid:4,  bot:3  },
+  Normal: { top:12, mid:8,  bot:6  },
+  Mega:   { top:18, mid:12, bot:9  },
+  Exa:    { top:24, mid:16, bot:12 }
+};
+
+// ────────────────────────────────────────────────────
+// CALCULATIONS (console only)
+// ────────────────────────────────────────────────────
+function runCalculations(topSlots, midSlots, botSlots) {
+  const radius = 0.18; // usable inner radius in meters
+  const PI = Math.PI;
+
+  // Tray dims (cm)
+  const trayDims = {
+    top: { w:8, d:6, h:4 },
+    mid: { w:10, d:8, h:6 },
+    bot: { w:12, d:10, h:8 }
+  };
+
+  // Arc widths
+  const arcTop = (2 * PI * radius * 100) / topSlots;
+  const arcMid = (2 * PI * radius * 100) / midSlots;
+  const arcBot = (2 * PI * radius * 100) / botSlots;
+
+  console.log(`[4AXIS CALC] Tray arc width for ${topSlots} top slots: ${arcTop.toFixed(2)} cm (tray width: ${trayDims.top.w} cm) ${arcTop >= trayDims.top.w ? '✓' : '⚠ WARNING: tray may not fit'}`);
+  console.log(`[4AXIS CALC] Tray arc width for ${midSlots} mid slots: ${arcMid.toFixed(2)} cm (tray width: ${trayDims.mid.w} cm) ${arcMid >= trayDims.mid.w ? '✓' : '⚠ WARNING: tray may not fit'}`);
+  console.log(`[4AXIS CALC] Tray arc width for ${botSlots} bot slots: ${arcBot.toFixed(2)} cm (tray width: ${trayDims.bot.w} cm) ${arcBot >= trayDims.bot.w ? '✓' : '⚠ WARNING: tray may not fit'}`);
+
+  // Weight capacity per tray
+  const PLA_DENSITY = 1.24; // g/cm³
+  const FILL_FACTOR = 0.70;
+  const COMP_DENSITY = { top: 3.0, mid: 2.5, bot: 2.0 }; // avg component density g/cm³
+
+  const volTop = trayDims.top.w * trayDims.top.d * trayDims.top.h; // cm³
+  const volMid = trayDims.mid.w * trayDims.mid.d * trayDims.mid.h;
+  const volBot = trayDims.bot.w * trayDims.bot.d * trayDims.bot.h;
+
+  const payloadPerTrayTop = (volTop * FILL_FACTOR * COMP_DENSITY.top) / 1000; // kg
+  const payloadPerTrayMid = (volMid * FILL_FACTOR * COMP_DENSITY.mid) / 1000;
+  const payloadPerTrayBot = (volBot * FILL_FACTOR * COMP_DENSITY.bot) / 1000;
+
+  const totalTop = payloadPerTrayTop * topSlots;
+  const totalMid = payloadPerTrayMid * midSlots;
+  const totalBot = payloadPerTrayBot * botSlots;
+
+  console.log(`[4AXIS WEIGHT] Top tray volume: ${volTop} cm³ → per-tray max: ${payloadPerTrayTop.toFixed(3)} kg`);
+  console.log(`[4AXIS WEIGHT] Mid tray volume: ${volMid} cm³ → per-tray max: ${payloadPerTrayMid.toFixed(3)} kg`);
+  console.log(`[4AXIS WEIGHT] Bot tray volume: ${volBot} cm³ → per-tray max: ${payloadPerTrayBot.toFixed(3)} kg`);
+  console.log(`[4AXIS WEIGHT] Top section max payload (${topSlots} trays): ${totalTop.toFixed(2)} kg`);
+  console.log(`[4AXIS WEIGHT] Mid section max payload (${midSlots} trays): ${totalMid.toFixed(2)} kg`);
+  console.log(`[4AXIS WEIGHT] Bottom section max payload (${botSlots} trays): ${totalBot.toFixed(2)} kg`);
+
+  // Motor torque selection
+  const R = 0.20; // m
+  const EFF = 0.75;
+  const MARGIN = 1.30;
+
+  const torqueTop = (totalTop * R) / EFF * MARGIN;
+  const torqueMid = (totalMid * R) / EFF * MARGIN;
+  const torqueBot = (totalBot * R) / EFF * MARGIN;
+
+  console.log(`[4AXIS MOTOR] Top required torque: ${torqueTop.toFixed(3)} Nm`);
+  console.log(`[4AXIS MOTOR] Mid required torque: ${torqueMid.toFixed(3)} Nm`);
+  console.log(`[4AXIS MOTOR] Bot required torque: ${torqueBot.toFixed(3)} Nm`);
+
+  // Motor assignment
+  // NEMA 17: 0.4 Nm, NEMA 23: 1.2 Nm, NEMA 34: 4.0 Nm
+  // Prices (midrange): NEMA17=520, NEMA23=1100, NEMA34=3000
+  let motorTop, motorMid, motorBot;
+  let costTop, costMid, costBot;
+
+  if (torqueTop <= 0.4) { motorTop = 'NEMA 17'; costTop = 520; }
+  else if (torqueTop <= 1.2) { motorTop = 'NEMA 23'; costTop = 1100; }
+  else { motorTop = 'NEMA 34'; costTop = 3000; }
+
+  if (torqueMid <= 0.4) { motorMid = 'NEMA 17'; costMid = 520; }
+  else if (torqueMid <= 1.2) { motorMid = 'NEMA 23'; costMid = 1100; }
+  else { motorMid = 'NEMA 34'; costMid = 3000; }
+
+  if (torqueBot <= 0.4) { motorBot = 'NEMA 17'; costBot = 520; }
+  else if (torqueBot <= 1.2) { motorBot = 'NEMA 23'; costBot = 1100; }
+  else { motorBot = 'NEMA 34'; costBot = 3000; }
+
+  const totalMotorCost = costTop + costMid + costBot;
+
+  console.log(`[4AXIS MOTOR] Top torque ${torqueTop.toFixed(3)} Nm → Selected: ${motorTop}`);
+  console.log(`[4AXIS MOTOR] Mid torque ${torqueMid.toFixed(3)} Nm → Selected: ${motorMid}`);
+  console.log(`[4AXIS MOTOR] Bot torque ${torqueBot.toFixed(3)} Nm → Selected: ${motorBot}`);
+  console.log(`[4AXIS COST]  Motor cost breakdown: ${motorTop}(₹${costTop}) + ${motorMid}(₹${costMid}) + ${motorBot}(₹${costBot}) = ₹${totalMotorCost}`);
+
+  // Normal model check (budget ≤ ₹7000)
+  const normalTop=12, normalMid=8, normalBot=6;
+  const nTotalTop = payloadPerTrayTop * normalTop;
+  const nTotalMid = payloadPerTrayMid * normalMid;
+  const nTotalBot = payloadPerTrayBot * normalBot;
+  const nTorqTop = (nTotalTop * R) / EFF * MARGIN;
+  const nTorqMid = (nTotalMid * R) / EFF * MARGIN;
+  const nTorqBot = (nTotalBot * R) / EFF * MARGIN;
+
+  const nMotorTop = nTorqTop <= 0.4 ? 'NEMA 17' : nTorqTop <= 1.2 ? 'NEMA 23' : 'NEMA 34';
+  const nMotorMid = nTorqMid <= 0.4 ? 'NEMA 17' : nTorqMid <= 1.2 ? 'NEMA 23' : 'NEMA 34';
+  const nMotorBot = nTorqBot <= 0.4 ? 'NEMA 17' : nTorqBot <= 1.2 ? 'NEMA 23' : 'NEMA 34';
+
+  const nCostTop = nMotorTop === 'NEMA 17' ? 520 : nMotorTop === 'NEMA 23' ? 1100 : 3000;
+  const nCostMid = nMotorMid === 'NEMA 17' ? 520 : nMotorMid === 'NEMA 23' ? 1100 : 3000;
+  const nCostBot = nMotorBot === 'NEMA 17' ? 520 : nMotorBot === 'NEMA 23' ? 1100 : 3000;
+  const normalTotal = nCostTop + nCostMid + nCostBot;
+
+  console.log(`[4AXIS COST]  Normal model motor cost: ₹${normalTotal} (budget limit: ₹7000) ${normalTotal <= 7000 ? '✓ Within budget' : '⚠ Exceeds budget'}`);
+
+  return {
+    motors: { top: motorTop, mid: motorMid, bot: motorBot },
+    capacity: {
+      top: +totalTop.toFixed(2),
+      mid: +totalMid.toFixed(2),
+      bot: +totalBot.toFixed(2)
+    }
+  };
+}
+
+// ────────────────────────────────────────────────────
+// MODEL RECOMMENDATION
+// ────────────────────────────────────────────────────
+function recommendModel() {
+  const parts = state.uniqueParts || 10;
+  const units = state.unitsPerDay || 100;
+  const ops = parseInt(state.operators) || 1;
+  const score = (parts > 50 ? 2 : parts > 20 ? 1 : 0) +
+                (units > 500 ? 2 : units > 200 ? 1 : 0) +
+                (ops >= 4 ? 2 : ops >= 3 ? 1 : 0);
+
+  if (score >= 5) return 'Exa';
+  if (score >= 3) return 'Mega';
+  if (score >= 1) return 'Normal';
+  return 'Normal'; // Default is always Normal unless inputs justify otherwise
+}
+
+// ────────────────────────────────────────────────────
+// STEP NAVIGATION
+// ────────────────────────────────────────────────────
+function goStep(from, to) {
+  // Validate before advancing
+  if (to > from) {
+    if (!validateStep(from)) return;
+  }
+
+  // Collect data
+  collectStep(from);
+
+  // Compute if needed
+  if (to === 4) computeRecommendation();
+  if (to === 5) computeSummary();
+  if (to === 7) buildFinalCard();
+
+  // Update DOM
+  document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+  document.getElementById(`step${to}`).classList.add('active');
+  state.currentStep = to;
+
+  document.querySelectorAll('.progress-step').forEach(s => {
+    const n = parseInt(s.dataset.step);
+    s.classList.remove('active','done');
+    if (n === to) s.classList.add('active');
+    else if (n < to) s.classList.add('done');
+  });
+
+  // Scroll to top of configurator
+  document.getElementById('configurator').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function validateStep(step) {
+  let ok = true;
+
+  if (step === 1) {
+    const parts = parseInt(document.getElementById('uniqueParts').value);
+    const units = parseInt(document.getElementById('unitsPerDay').value);
+    const ops = document.querySelector('#operatorGroup .btn-option.selected');
+
+    document.getElementById('err-parts').classList.toggle('show', !(parts >= 1 && parts <= 100));
+    document.getElementById('err-units').classList.toggle('show', !(units >= 1));
+    document.getElementById('err-operators').classList.toggle('show', !ops);
+
+    if (!(parts >= 1 && parts <= 100) || !(units >= 1) || !ops) ok = false;
+  }
+
+  if (step === 2) {
+    const pL = parseFloat(document.getElementById('pLight').value) || 0;
+    const pM = parseFloat(document.getElementById('pMedium').value) || 0;
+    const pH = parseFloat(document.getElementById('pHeavy').value) || 0;
+    const sum = pL + pM + pH;
+    const bad = Math.abs(sum - 100) > 0.5;
+    document.getElementById('percentError').classList.toggle('show', bad);
+    if (bad) ok = false;
+  }
+
+  if (step === 3) {
+    const sel = document.querySelector('#displayGrid .display-card.selected');
+    document.getElementById('err-display').classList.toggle('show', !sel);
+    if (!sel) ok = false;
+  }
+
+  return ok;
+}
+
+function collectStep(step) {
+  if (step === 1) {
+    state.uniqueParts = parseInt(document.getElementById('uniqueParts').value);
+    state.unitsPerDay = parseInt(document.getElementById('unitsPerDay').value);
+    const opBtn = document.querySelector('#operatorGroup .btn-option.selected');
+    state.operators = opBtn ? opBtn.dataset.val : null;
+  }
+  if (step === 2) {
+    state.wLight  = parseFloat(document.getElementById('wLight').value) || 5;
+    state.wMedium = parseFloat(document.getElementById('wMedium').value) || 150;
+    state.wHeavy  = parseFloat(document.getElementById('wHeavy').value) || 600;
+    state.pLight  = parseFloat(document.getElementById('pLight').value) || 0;
+    state.pMedium = parseFloat(document.getElementById('pMedium').value) || 0;
+    state.pHeavy  = parseFloat(document.getElementById('pHeavy').value) || 0;
+  }
+  if (step === 3) {
+    const sel = document.querySelector('#displayGrid .display-card.selected');
+    state.display = sel ? sel.dataset.val : null;
+  }
+  if (step === 6) {
+    state.addons = [...document.querySelectorAll('#addonGrid .addon-item.checked')]
+      .map(a => a.dataset.val);
+  }
+}
+
+// ────────────────────────────────────────────────────
+// RECOMMENDATION
+// ────────────────────────────────────────────────────
+function computeRecommendation() {
+  const model = recommendModel();
+  state.recommendedModel = model;
+  const m = MODELS[model];
+
+  if (!state.isCustom) {
+    state.topSlots = m.top;
+    state.midSlots = m.mid;
+    state.botSlots = m.bot;
+    syncSliders();
+  }
+
+  document.getElementById('recModelName').textContent = model.toUpperCase();
+  document.getElementById('recModelSlots').textContent = `Top: ${m.top} · Mid: ${m.mid} · Bot: ${m.bot}`;
+
+  drawCylinder('cylinderSvg', state.topSlots, state.midSlots, state.botSlots);
+}
+
+function syncSliders() {
+  document.getElementById('topSlider').value = TOP_OPTS.indexOf(state.topSlots);
+  document.getElementById('midSlider').value = MID_OPTS.indexOf(state.midSlots);
+  document.getElementById('botSlider').value = BOT_OPTS.indexOf(state.botSlots);
+  document.getElementById('topVal').textContent = state.topSlots;
+  document.getElementById('midVal').textContent = state.midSlots;
+  document.getElementById('botVal').textContent = state.botSlots;
+}
+
+// ────────────────────────────────────────────────────
+// SUMMARY
+// ────────────────────────────────────────────────────
+function computeSummary() {
+  const { topSlots, midSlots, botSlots } = state;
+  const result = runCalculations(topSlots, midSlots, botSlots);
+  state.motors = result.motors;
+  state.capacity = result.capacity;
+
+  // Determine model name
+  let modelName = 'Custom';
+  for (const [name, m] of Object.entries(MODELS)) {
+    if (m.top === topSlots && m.mid === midSlots && m.bot === botSlots) {
+      modelName = name; break;
+    }
+  }
+  const isCustom = modelName === 'Custom';
+
+  document.getElementById('sumModelName').textContent = modelName.toUpperCase();
+  document.getElementById('sumBadge').textContent = isCustom ? 'Custom Configuration' : 'Recommended for your profile';
+  document.getElementById('sumTopDetail').textContent = `${topSlots} slots · Motor: ${result.motors.top}`;
+  document.getElementById('sumMidDetail').textContent = `${midSlots} slots · Motor: ${result.motors.mid}`;
+  document.getElementById('sumBotDetail').textContent = `${botSlots} slots · Motor: ${result.motors.bot}`;
+  document.getElementById('sumTopCap').textContent = `${result.capacity.top} kg`;
+  document.getElementById('sumMidCap').textContent = `${result.capacity.mid} kg`;
+  document.getElementById('sumBotCap').textContent = `${result.capacity.bot} kg`;
+  document.getElementById('sumDisplay').textContent = state.display || '—';
+
+  const totalCap = +(result.capacity.top + result.capacity.mid + result.capacity.bot).toFixed(2);
+  document.getElementById('sumTotal').textContent = `${totalCap} kg`;
+
+  const badge = document.getElementById('sumConfidence');
+  if (isCustom) {
+    badge.className = 'confidence-badge badge-custom';
+    badge.textContent = '⚙ Custom Configuration';
+  } else {
+    badge.className = 'confidence-badge badge-optimized';
+    badge.textContent = '✓ Optimized for your assembly profile';
+  }
+
+  state.modelName = modelName;
+  state.totalCap = totalCap;
+}
+
+// ────────────────────────────────────────────────────
+// FINAL CARD
+// ────────────────────────────────────────────────────
+function buildFinalCard() {
+  // Collect addons first
+  state.addons = [...document.querySelectorAll('#addonGrid .addon-item.checked')]
+    .map(a => a.dataset.val);
+
+  document.getElementById('finalModelBig').textContent = (state.modelName || state.recommendedModel).toUpperCase();
+  document.getElementById('finalDisplay').textContent = state.display || '—';
+
+  const isCustom = !Object.values(MODELS).some(m =>
+    m.top === state.topSlots && m.mid === state.midSlots && m.bot === state.botSlots
+  );
+
+  const confBadge = document.getElementById('finalConfBadge');
+  if (isCustom) {
+    confBadge.className = 'confidence-badge badge-custom';
+    confBadge.textContent = '⚙ Custom Config';
+  } else {
+    confBadge.className = 'confidence-badge badge-optimized';
+    confBadge.textContent = '✓ Optimized';
+  }
+
+  // Sections grid
+  const grid = document.getElementById('finalSectionsGrid');
+  grid.innerHTML = `
+    <div class="final-section">
+      <div class="final-section-top-bar" style="background:var(--top-color)"></div>
+      <div class="final-section-name" style="color:var(--top-color)">Top Section</div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--top-color)">${state.topSlots}</div><div class="final-stat-label">Slots</div></div>
+      <div class="final-stat"><div class="final-stat-val">${state.motors.top}</div><div class="final-stat-label">Motor</div></div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--top-color)">${state.capacity.top} kg</div><div class="final-stat-label">Max Load</div></div>
+    </div>
+    <div class="final-section">
+      <div class="final-section-top-bar" style="background:var(--mid-color)"></div>
+      <div class="final-section-name" style="color:var(--mid-color)">Middle Section</div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--mid-color)">${state.midSlots}</div><div class="final-stat-label">Slots</div></div>
+      <div class="final-stat"><div class="final-stat-val">${state.motors.mid}</div><div class="final-stat-label">Motor</div></div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--mid-color)">${state.capacity.mid} kg</div><div class="final-stat-label">Max Load</div></div>
+    </div>
+    <div class="final-section">
+      <div class="final-section-top-bar" style="background:var(--bot-color)"></div>
+      <div class="final-section-name" style="color:var(--bot-color)">Bottom Section</div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--bot-color)">${state.botSlots}</div><div class="final-stat-label">Slots</div></div>
+      <div class="final-stat"><div class="final-stat-val">${state.motors.bot}</div><div class="final-stat-label">Motor</div></div>
+      <div class="final-stat"><div class="final-stat-val" style="color:var(--bot-color)">${state.capacity.bot} kg</div><div class="final-stat-label">Max Load</div></div>
+    </div>
+  `;
+
+  // Addons chips
+  const chipsEl = document.getElementById('finalAddons');
+  if (state.addons.length === 0) {
+    chipsEl.innerHTML = '<span style="font-size:12px;color:var(--gray)">No add-ons selected</span>';
+  } else {
+    chipsEl.innerHTML = state.addons.map(a => `<div class="addon-chip">${a}</div>`).join('');
+  }
+
+  // Draw final cylinder
+  drawCylinder('finalCylinderSvg', state.topSlots, state.midSlots, state.botSlots);
+}
+
+// ────────────────────────────────────────────────────
+// CYLINDER SVG RENDERER
+// ────────────────────────────────────────────────────
+function drawCylinder(svgId, topSlots, midSlots, botSlots) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+
+  const W = 320, H = 400;
+  const cx = W / 2;
+  const rx = 100, ry = 20; // ellipse radii
+  const sectionH = 100;
+  const topY = 40; // y-center of top ellipse
+
+  // Section colors
+  const colors = { top:'#F5C400', mid:'#E07B00', bot:'#C0392B' };
+  const sectionData = [
+    { label:'TOP', slots:topSlots, y: topY, color: colors.top },
+    { label:'MID', slots:midSlots, y: topY + sectionH, color: colors.mid },
+    { label:'BOT', slots:botSlots, y: topY + sectionH*2, color: colors.bot }
+  ];
+
+  let markup = '';
+
+  // Draw cylinder body sections (bottom to top)
+  for (let i = 2; i >= 0; i--) {
+    const sec = sectionData[i];
+    const bodyTop = sec.y;
+    const bodyBot = sec.y + sectionH;
+
+    // Side walls
+    markup += `
+      <path d="M ${cx-rx} ${bodyTop} L ${cx-rx} ${bodyBot} A ${rx} ${ry} 0 0 0 ${cx+rx} ${bodyBot} L ${cx+rx} ${bodyTop}"
+            fill="${sec.color}" opacity="0.12" stroke="${sec.color}" stroke-width="1.5" stroke-opacity="0.4"/>
+    `;
+
+    // Bottom ellipse of this section (= top of next)
+    markup += `
+      <ellipse cx="${cx}" cy="${bodyBot}" rx="${rx}" ry="${ry}"
+               fill="#1A1A1A" stroke="${sec.color}" stroke-width="1" stroke-opacity="0.3"/>
+    `;
+
+    // Slot dividers on the side
+    const slotAngle = (2 * Math.PI) / sec.slots;
+    for (let s = 0; s < sec.slots; s++) {
+      const angle = s * slotAngle - Math.PI / 2;
+      const xFront = cx + rx * Math.cos(angle);
+      const yFrontTop = bodyTop + ry * Math.sin(angle);
+      const yFrontBot = bodyBot + ry * Math.sin(angle);
+      markup += `
+        <line x1="${xFront}" y1="${yFrontTop}" x2="${xFront}" y2="${yFrontBot}"
+              stroke="${sec.color}" stroke-width="1" stroke-opacity="0.5"/>
+      `;
+    }
+
+    // Label
+    markup += `
+      <text x="${cx}" y="${(bodyTop + bodyBot) / 2 + 5}"
+            text-anchor="middle" fill="${sec.color}"
+            font-family="Bebas Neue, sans-serif" font-size="13" letter-spacing="3" opacity="0.8">
+        ${sec.label} · ${sec.slots}
+      </text>
+    `;
+  }
+
+  // Top ellipse (cap)
+  markup += `
+    <ellipse cx="${cx}" cy="${topY}" rx="${rx}" ry="${ry}"
+             fill="#2A2000" stroke="#F5C400" stroke-width="2"/>
+    <text x="${cx}" y="${topY + 5}" text-anchor="middle"
+          fill="#F5C400" font-family="Bebas Neue, sans-serif" font-size="12" letter-spacing="2">
+      4th_AXIS
+    </text>
+  `;
+
+  // Motorshaft at bottom
+  const botY = topY + sectionH * 3;
+  markup += `
+    <rect x="${cx-8}" y="${botY}" width="16" height="32" rx="4"
+          fill="#333" stroke="#555" stroke-width="1"/>
+    <rect x="${cx-16}" y="${botY+28}" width="32" height="10" rx="3"
+          fill="#222" stroke="#444" stroke-width="1"/>
+  `;
+
+  svg.innerHTML = markup;
+}
+
+// ────────────────────────────────────────────────────
+// INTERACTIVE CONTROLS
+// ────────────────────────────────────────────────────
+document.querySelectorAll('#operatorGroup .btn-option').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#operatorGroup .btn-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('err-operators').classList.remove('show');
+  });
+});
+
+function selectDisplay(el) {
+  document.querySelectorAll('#displayGrid .display-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('err-display').classList.remove('show');
+}
+
+function toggleCustom() {
+  state.isCustom = document.getElementById('customToggle').checked;
+  const panel = document.getElementById('customSlots');
+  panel.classList.toggle('open', state.isCustom);
+}
+
+function updateSlider(section, idx) {
+  idx = parseInt(idx);
+  if (section === 'top') {
+    state.topSlots = TOP_OPTS[idx];
+    document.getElementById('topVal').textContent = state.topSlots;
+  } else if (section === 'mid') {
+    state.midSlots = MID_OPTS[idx];
+    document.getElementById('midVal').textContent = state.midSlots;
+  } else {
+    state.botSlots = BOT_OPTS[idx];
+    document.getElementById('botVal').textContent = state.botSlots;
+  }
+  drawCylinder('cylinderSvg', state.topSlots, state.midSlots, state.botSlots);
+}
+
+function toggleAddon(el) {
+  el.classList.toggle('checked');
+}
+
+// ────────────────────────────────────────────────────
+// MODAL
+// ────────────────────────────────────────────────────
+function openQuoteModal() {
+  document.getElementById('quoteModal').classList.add('open');
+  document.getElementById('modalForm').classList.remove('hidden');
+  document.getElementById('modalSuccess').classList.remove('show');
+}
+
+function closeModal() {
+  document.getElementById('quoteModal').classList.remove('open');
+}
+
+function submitQuote() {
+  const name = document.getElementById('quoteName').value.trim();
+  const email = document.getElementById('quoteEmail').value.trim();
+  if (!name || !email) { alert('Please fill in at least your name and email.'); return; }
+  document.getElementById('modalForm').classList.add('hidden');
+  document.getElementById('modalSuccess').classList.add('show');
+  console.log('[4AXIS QUOTE] Quote requested by:', name, email, '— Config:', JSON.stringify({
+    model: state.modelName, topSlots: state.topSlots, midSlots: state.midSlots,
+    botSlots: state.botSlots, display: state.display, addons: state.addons
+  }));
+}
+
+document.getElementById('quoteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ────────────────────────────────────────────────────
+// PDF DOWNLOAD
+// ────────────────────────────────────────────────────
+function downloadPDF() {
+  const lines = [
+    '4th_Axis Smart Assembly Assistant — Configuration Summary',
+    '═══════════════════════════════════════════════════════',
+    '',
+    `Model: ${state.modelName || state.recommendedModel}`,
+    '',
+    'SECTION SPECIFICATIONS',
+    `  Top Section    : ${state.topSlots} slots | Motor: ${state.motors.top} | Max Load: ${state.capacity.top} kg`,
+    `  Middle Section : ${state.midSlots} slots | Motor: ${state.motors.mid} | Max Load: ${state.capacity.mid} kg`,
+    `  Bottom Section : ${state.botSlots} slots | Motor: ${state.motors.bot} | Max Load: ${state.capacity.bot} kg`,
+    '',
+    `Total System Capacity: ${state.totalCap} kg`,
+    '',
+    `Display Module: ${state.display || '—'}`,
+    '',
+    'ADD-ONS SELECTED',
+    ...(state.addons.length > 0 ? state.addons.map(a => `  · ${a}`) : ['  None selected']),
+    '',
+    'ASSEMBLY PROFILE',
+    `  Unique parts per unit : ${state.uniqueParts || '—'}`,
+    `  Units per day         : ${state.unitsPerDay || '—'}`,
+    `  Operators             : ${state.operators || '—'}`,
+    '',
+    '═══════════════════════════════════════════════════════',
+    'Generated by 4th_Axis Configurator',
+    `Date: ${new Date().toLocaleDateString()}`
+  ].join('\n');
+
+  const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `4th_Axis_Config_${state.modelName || 'Custom'}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ────────────────────────────────────────────────────
+// START OVER
+// ────────────────────────────────────────────────────
+function startOver() {
+  if (!confirm('Start over? Your current configuration will be lost.')) return;
+  location.reload();
+}
+
+// ────────────────────────────────────────────────────
+// INITIAL RENDER
+// ────────────────────────────────────────────────────
+drawCylinder('cylinderSvg', 12, 8, 6);
+console.log('[4AXIS INIT] Configurator loaded. Cylinder: 40cm diameter, 3 sections, PLA trays.');
+console.log('[4AXIS INIT] Models available: Centi (6/4/3), Normal (12/8/6), Mega (18/12/9), Exa (24/16/12)');
+</script>
+</body>
+</html>
